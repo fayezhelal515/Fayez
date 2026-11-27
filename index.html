@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- العنوان الرئيسي للصفحة -->
+  <title>التقرير اليومي لمؤشرات حركة العمل في مباني الشحن الجوي</title>
+
+  <!-- خط Cairo لدعم النصوص العربية والرقابة الجمركية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- مكتبة Tailwind CSS للتنسيق المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#09182E',
+              900: '#0F2544',
+              800: '#1B3B6F',
+              700: '#234E8E',
+              600: '#2E62AD',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* شريط تمرير متناسق مع هوية اللوحة */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #E6ECF5; }
+    ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748B; }
+
+    /* إخفاء أدوات التعديل عند تفعيل وضع العرض للمشاركة */
+    body.share-mode .edit-only-control { display: none !important; }
+
+    /* تنسيق النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: rgba(15, 37, 68, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 0.75rem;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .modal-backdrop.is-open { display: flex !important; }
+    .modal-card {
+      margin: auto;
+      max-height: 88vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 1rem;
+    }
+    .editor-table-wrap {
+      max-height: 45vh;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 1.25rem; }
+      .editor-table-wrap { max-height: 46vh; }
+    }
+    @media print {
+      body { background-color: #FFFFFF !important; color: #0F172A !important; }
+      .no-print { display: none !important; }
+      .card-surface { box-shadow: none !important; border-color: #CBD5E1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F4F7FB] text-slate-900">
+
+  <!-- الشريط العلوي للوحة -->
+  <header class="bg-[#0F2544] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/15 text-white border border-white/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            متابعة تشغيلية مستمرة
+          </span>
+          <span class="text-xs font-semibold text-sky-200">
+            مطار الملك عبدالعزيز الدولي - جدة
+          </span>
+        </div>
+        <!-- العنوان الرئيسي في الترويسة -->
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+          التقرير اليومي لمؤشرات حركة العمل في مباني الشحن الجوي
+        </h1>
+      </div>
+
+      <div class="text-xs sm:text-sm text-sky-100/90 font-semibold md:text-left">
+        <div>التاريخ المعروض: <strong id="headerDateLabel" class="text-white font-extrabold">2026-11-25</strong></div>
+        <div id="headerComparisonStatus" class="text-xs text-emerald-300 mt-0.5">مقارنة تلقائية باليوم السابق (2026-11-24)</div>
+      </div>
+    </div>
+
+    <!-- شريط الحالة والسجل النشط -->
+    <div class="bg-[#234E8E] border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-white/95">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold">السجل النشط:</span>
+          <span id="metaSourceText" class="font-semibold text-sky-100">تقرير يوم 25 نوفمبر 2026</span>
+          <span class="opacity-60">|</span>
+          <span class="font-bold">آخر تحديث:</span>
+          <span id="metaUpdatedText" class="font-semibold text-sky-100">25/11/2026</span>
+        </div>
+        <div id="savedDaysSummary" class="font-bold text-amber-200">
+          الأيام المحفوظة: 2 أيام (2026-11-24 ، 2026-11-25)
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- إشعار منبثق -->
+  <div id="toastBanner" style="z-index: 10000;" class="fixed bottom-5 left-5 hidden max-w-sm bg-[#0F2544] text-white px-4 py-3 rounded-xl shadow-xl border border-[#234E8E] flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastText">تم التحديث</span>
+  </div>
+
+  <!-- شريط اختيار التاريخ وإدارة السجلات -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 no-print">
+    <div class="card-surface bg-white border border-[#D0D7DE] rounded-xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <label for="dateSelect" class="text-xs sm:text-sm font-extrabold text-[#0F2544] whitespace-nowrap">
+          التاريخ:
+        </label>
+        <select
+          id="dateSelect"
+          class="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm font-extrabold text-[#0F2544] focus:outline-none focus:ring-2 focus:ring-[#234E8E] cursor-pointer"
+        ></select>
+
+        <button
+          id="deleteSelectedDayBtn"
+          type="button"
+          class="edit-only-control inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#FCE8E6] hover:bg-red-100 text-[#C5221F] border border-red-200 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>حذف يوم</span>
+        </button>
+
+        <span id="baselineBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#E6F4EA] text-[#137333] border border-green-200">
+          مقارنة باليوم السابق: 2026-11-24
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="openDayModalBtn"
+          type="button"
+          class="edit-only-control inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0F2544] hover:bg-[#1B3B6F] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>إضافة / تحديث بيانات اليوم</span>
+        </button>
+
+        <button
+          id="toggleShareModeBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-[#0F2544] font-bold text-xs border border-[#CBD5E1] transition cursor-pointer"
+        >
+          <span id="shareModeText">وضع العرض للمشاركة</span>
+        </button>
+
+        <button
+          id="importBtn"
+          type="button"
+          class="edit-only-control inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-[#0F2544] font-bold text-xs border border-[#CBD5E1] transition cursor-pointer"
+        >
+          <span>استيراد</span>
+        </button>
+        <input id="importFileInput" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+      </div>
+
+    </div>
+  </section>
+
+  <!-- المحتوى الرئيسي بتكديس رأسي بعرض كامل -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
+
+    <!-- قسم الملخص التنفيذي لكل يوم -->
+    <section class="card-surface bg-white border border-[#D0D7DE] rounded-xl px-5 py-3.5 shadow-sm border-r-4 border-r-[#0F2544]">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <span class="text-xs font-extrabold text-[#234E8E]">ملخص تنفيذي</span>
+        <span id="execSummaryDateTag" class="text-xs font-bold text-slate-500 tabular-nums">2026-11-25</span>
+      </div>
+      <p id="executiveSummaryText" class="text-xs sm:text-sm font-bold text-[#0F172A] leading-relaxed tabular-nums"></p>
+    </section>
+
+    <!-- بطاقات المؤشرات الرئيسية -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <!-- 1) مؤشر صندوق الحوكمة -->
+      <article class="card-surface bg-white border border-[#D0D7DE] rounded-xl p-5 shadow-sm border-t-4 border-t-[#0F2544]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold text-[#0F2544]">1) مؤشر صندوق الحوكمة</span>
+        </div>
+        <div class="mt-3 flex items-baseline justify-between gap-2 flex-wrap">
+          <div id="kpiGovernance" class="text-3xl font-extrabold text-[#C5221F] tabular-nums">4,256</div>
+          <div id="cmpGovernance"></div>
+        </div>
+        <p id="subGovernance" class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-600 font-bold tabular-nums">
+          ارتفاع بمقدار 18 مقارنة باليوم السابق عند 4,238
+        </p>
+      </article>
+
+      <!-- 2) عدد البيانات الجمركية المقدمة خلال اليوم -->
+      <article class="card-surface bg-white border border-[#D0D7DE] rounded-xl p-5 shadow-sm border-t-4 border-t-[#234E8E]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold text-[#0F2544]">2) عدد البيانات الجمركية المقدمة خلال اليوم</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-[#234E8E]">
+            إجمالي اليوم
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline justify-between gap-2 flex-wrap">
+          <div id="kpiSubmitted" class="text-3xl font-extrabold text-[#0F2544] tabular-nums">617</div>
+          <div id="cmpSubmitted"></div>
+        </div>
+        <p id="subSubmitted" class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-500 font-semibold">
+          البيانات الجمركية الجديدة المقدمة خلال اليوم
+        </p>
+      </article>
+
+      <!-- 3) مسار الفسح المباشر -->
+      <article class="card-surface bg-white border border-[#D0D7DE] rounded-xl p-5 shadow-sm border-t-4 border-t-[#2E62AD]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold text-[#0F2544]">3) مسار الفسح المباشر</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-[#1B3B6F]">
+            إجمالي اليوم
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline justify-between gap-2 flex-wrap">
+          <div id="kpiDirect" class="text-3xl font-extrabold text-[#0F2544] tabular-nums">479</div>
+          <div id="cmpDirect"></div>
+        </div>
+        <p id="subDirect" class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-500 font-semibold">
+          البيانات الجمركية المقدمة مسار الفسح المباشر
+        </p>
+      </article>
+
+      <!-- 4) مسار المعاينة اليدوية -->
+      <article class="card-surface bg-white border border-[#D0D7DE] rounded-xl p-5 shadow-sm border-t-4 border-t-[#1B3B6F]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold text-[#0F2544]">4) مسار المعاينة اليدوية</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-[#1B3B6F]">
+            معاينة يدوية
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline justify-between gap-2 flex-wrap">
+          <div id="kpiManual" class="text-3xl font-extrabold text-[#0F2544] tabular-nums">321</div>
+          <div id="cmpManual"></div>
+        </div>
+        <p id="subManual" class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-600 font-bold tabular-nums">
+          الورديات — صباح: 124 | عصر: 97 | ليل: 100
+        </p>
+      </article>
+
+      <!-- 5) إجمالي المفسوح لليوم كامل -->
+      <article class="card-surface bg-white border border-[#D0D7DE] rounded-xl p-5 shadow-sm border-t-4 border-t-[#137333]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold text-[#0F2544]">5) إجمالي المفسوح لليوم كامل</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F4EA] text-[#137333]">
+            إجمالي اليوم
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline justify-between gap-2 flex-wrap">
+          <div id="kpiCleared" class="text-3xl font-extrabold text-[#137333] tabular-nums">590</div>
+          <div id="cmpCleared"></div>
+        </div>
+        <p id="subCleared" class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-500 font-semibold">
+          إجمالي البيانات الجمركية المفسوحة لليوم كامل
+        </p>
+      </article>
+
+      <!-- نسبة المفسوح من الوارد -->
+      <article class="card-surface bg-white border border-[#D0D7DE] rounded-xl p-5 shadow-sm border-t-4 border-t-[#0F2544]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold text-[#0F2544]">نسبة المفسوح من الوارد</span>
+          <span id="kpiClearanceBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E6F4EA] text-[#137333]">
+            95.6%
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline justify-between gap-2">
+          <div id="kpiClearancePct" class="text-3xl font-extrabold text-[#234E8E] tabular-nums">95.6%</div>
+          <div id="kpiPendingCount" class="text-xs font-bold text-slate-600 tabular-nums">غير مفسوح: 27</div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100">
+          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div id="kpiClearanceBar" class="h-full rounded-full bg-[#137333] transition-all duration-300" style="width: 95.6%"></div>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- جدول أداء المواقع والمشغلين حسب الورديات -->
+    <section class="card-surface bg-white border border-[#D0D7DE] rounded-xl shadow-sm overflow-hidden">
+      <div class="bg-[#0F2544] text-white px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold">
+            أداء المواقع والمشغلين حسب الورديات (صباح / عصر / ليل) والمقارنة باليوم السابق
+          </h2>
+          <p class="text-xs text-sky-200/90 mt-0.5">
+            يشمل جميع المواقع والمشغلين الستة مع إجمالي اليوم والفارق المباشر عن اليوم السابق
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          <input
+            id="siteSearchInput"
+            type="search"
+            placeholder="بحث عن موقع أو مشغل..."
+            class="rounded-lg bg-[#1B3B6F] border border-white/15 px-3 py-1 text-xs font-bold text-white placeholder-sky-200/75 focus:outline-none focus:ring-2 focus:ring-white/40"
+          />
+          <div class="flex items-center gap-1.5 bg-[#1B3B6F] p-1 rounded-lg">
+            <button data-shift="الكل" type="button" class="shift-filter-btn px-2.5 py-1 rounded text-xs font-extrabold transition cursor-pointer">الكل</button>
+            <button data-shift="صباح" type="button" class="shift-filter-btn px-2.5 py-1 rounded text-xs font-extrabold transition cursor-pointer">صباح</button>
+            <button data-shift="عصر" type="button" class="shift-filter-btn px-2.5 py-1 rounded text-xs font-extrabold transition cursor-pointer">عصر</button>
+            <button data-shift="ليل" type="button" class="shift-filter-btn px-2.5 py-1 rounded text-xs font-extrabold transition cursor-pointer">ليل</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-[#F4F7FB] text-[#0F2544] text-xs sm:text-sm border-b border-[#D0D7DE]">
+              <th class="py-3 px-4 font-extrabold">الموقع / المشغل</th>
+              <th class="py-3 px-3 font-extrabold text-center">صباح</th>
+              <th class="py-3 px-3 font-extrabold text-center">عصر</th>
+              <th class="py-3 px-3 font-extrabold text-center">ليل</th>
+              <th class="py-3 px-4 font-extrabold text-center bg-slate-100 text-[#0F2544]">إجمالي اليوم</th>
+              <th class="py-3 px-3 font-extrabold text-center">السابق</th>
+              <th class="py-3 px-4 font-extrabold text-center">الفارق / التغير</th>
+            </tr>
+          </thead>
+          <tbody id="sitesTableBody" class="divide-y divide-[#E2E8F0] text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- سجل صندوق الحوكمة والرقابة الجمركية (جدول واحد فقط) -->
+    <section class="card-surface bg-white border border-[#D0D7DE] rounded-xl shadow-sm overflow-hidden">
+      <div class="bg-[#234E8E] text-white px-5 py-3.5">
+        <h2 class="text-sm sm:text-base font-extrabold">سجل صندوق الحوكمة والرقابة الجمركية</h2>
+        <p class="text-xs text-sky-100/90 mt-0.5">متابعة المؤشر والفارق مقابل اليوم السابق</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-[#F4F7FB] text-[#0F2544] text-xs border-b border-[#D0D7DE]">
+              <th class="py-3 px-3.5 font-extrabold">التاريخ</th>
+              <th class="py-3 px-3 font-extrabold text-center">مؤشر الحوكمة</th>
+              <th class="py-3 px-3 font-extrabold text-center">البيانات المقدمة</th>
+              <th class="py-3 px-3 font-extrabold text-center">المفسوح</th>
+              <th class="py-3 px-3.5 font-extrabold text-center">الفارق</th>
+            </tr>
+          </thead>
+          <tbody id="governanceLogBody" class="divide-y divide-[#E2E8F0] text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- التذييل السفلي -->
+  <footer class="bg-[#0F2544] text-white border-t border-[#234E8E] py-4 mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="text-center sm:text-right">
+        <div class="text-sm sm:text-base font-extrabold text-white">
+          التقرير اليومي لمؤشرات حركة العمل في مباني الشحن الجوي
+        </div>
+        <div class="text-sm sm:text-base font-extrabold text-white mt-0.5">
+          معد التقرير: فايز السلمي
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- نافذة إضافة / تحديث بيانات اليوم -->
+  <div id="dayModal" class="modal-backdrop no-print">
+    <div class="modal-card card-surface bg-white border border-[#CBD5E1] rounded-xl shadow-2xl max-w-4xl w-full text-slate-900">
+      <div class="bg-[#0F2544] text-white px-5 py-3.5 flex items-center justify-between sticky top-0 z-20">
+        <div>
+          <h3 id="dayModalTitle" class="text-sm sm:text-base font-extrabold">إضافة / تحديث بيانات اليوم</h3>
+          <p class="text-xs text-sky-200/90 mt-0.5">
+            إدخال البيانات اليومية وتفصيل الورديات مع احتساب الفارق تلقائياً أمام اليوم السابق
+          </p>
+        </div>
+        <button id="closeDayModalBtn" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="dayForm" class="p-4 sm:p-5 space-y-4 text-xs sm:text-sm">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 bg-[#F4F7FB] p-3.5 rounded-xl border border-[#D0D7DE]">
+          <div class="w-full sm:w-60">
+            <label for="formDateInput" class="block font-extrabold text-[#0F2544] mb-1">تاريخ التقرير</label>
+            <input
+              id="formDateInput"
+              type="date"
+              required
+              class="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 font-bold text-[#0F2544] focus:ring-2 focus:ring-[#234E8E] focus:outline-none"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="copyBaselineBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-[#234E8E] border border-[#CBD5E1] font-bold text-xs cursor-pointer"
+            >
+              نسخ أرقام 24 نوفمبر كقالب
+            </button>
+            <button
+              id="clearFieldsBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-lg bg-[#FCE8E6] hover:bg-red-100 text-[#C5221F] border border-red-200 font-bold text-xs cursor-pointer"
+            >
+              تصفير الحقول
+            </button>
+          </div>
+        </div>
+
+        <div class="px-3.5 py-2.5 rounded-lg bg-[#F8FAFC] border border-[#D0D7DE] text-xs font-bold text-[#0F2544] flex flex-wrap items-center justify-between gap-2">
+          <span>مؤشر صندوق الحوكمة</span>
+          <span id="govDiffPreview" class="text-[#0F2544] font-extrabold">--</span>
+        </div>
+
+        <div class="editor-table-wrap rounded-xl border border-[#D0D7DE] bg-white">
+          <table class="w-full text-right border-collapse min-w-[540px]">
+            <thead>
+              <tr class="bg-[#0F2544] text-white text-xs sm:text-sm sticky top-0 z-10">
+                <th class="py-3 px-4 font-extrabold">البند / الموقع</th>
+                <th class="py-3 px-2.5 font-extrabold text-center w-24">صباح</th>
+                <th class="py-3 px-2.5 font-extrabold text-center w-24">عصر</th>
+                <th class="py-3 px-2.5 font-extrabold text-center w-24">ليل</th>
+                <th class="py-3 px-3 font-extrabold text-center w-32 bg-[#234E8E]">إجمالي اليوم</th>
+              </tr>
+            </thead>
+            <tbody id="formRowsBody" class="divide-y divide-[#E2E8F0] text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+
+        <div class="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-end gap-2.5 bg-white">
+          <button
+            id="cancelDayModalBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-lg border border-[#CBD5E1] text-slate-700 font-bold hover:bg-slate-50 cursor-pointer"
+          >
+            إلغاء
+          </button>
+          <button
+            type="submit"
+            class="px-6 py-2.5 rounded-lg bg-[#0F2544] hover:bg-[#1B3B6F] text-white font-extrabold shadow-sm cursor-pointer"
+          >
+            حفظ التقرير
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد حذف اليوم المحدد -->
+  <div id="deleteModal" class="modal-backdrop no-print">
+    <div class="modal-card card-surface bg-white border border-[#CBD5E1] rounded-xl shadow-2xl max-w-md w-full text-slate-900">
+      <div class="bg-[#0F2544] text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">تأكيد حذف اليوم</h3>
+        <button id="closeDeleteModalBtn" type="button" class="text-white/80 hover:text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm">
+        <p id="deleteModalMessage" class="text-slate-700 leading-relaxed font-semibold"></p>
+        <div class="flex justify-end gap-2">
+          <button id="cancelDeleteModalBtn" type="button" class="px-4 py-2 rounded-lg border border-[#CBD5E1] text-slate-700 font-bold hover:bg-slate-50 cursor-pointer">إلغاء</button>
+          <button id="confirmDeleteModalBtn" type="button" class="px-4 py-2 rounded-lg bg-[#C5221F] hover:bg-red-700 text-white font-extrabold cursor-pointer">تأكيد الحذف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'customs_air_cargo_diwan_gdrive_v1';
+      const BASELINE_DATE = '2026-11-24';
+      const REPORT_25_DATE = '2026-11-25';
+      const DEFAULT_NEXT_DATE = '2026-11-26';
+
+      const SITES = [
+        { id: 'salSouth', name: 'سال الجنوبي' },
+        { id: 'sats', name: 'ساتس' },
+        { id: 'naqel', name: 'ناقل' },
+        { id: 'mobileXray', name: 'أشعة موبايل' },
+        { id: 'gate12Xray', name: 'أشعة بوابة 12' },
+        { id: 'manualInspection', name: 'معاينة يدوية' }
+      ];
+
+      // ترتيب وعناوين صفوف نموذج الإدخال المطابقة للمؤشرات الخمسة ثم المواقع الستة
+      const FORM_STRUCTURE = [
+        { key: 'governanceBox', label: '1) مؤشر صندوق الحوكمة', mode: 'governance', tag: 'قيمة اليوم' },
+        { key: 'submitted', label: '2) عدد البيانات الجمركية المقدمة خلال اليوم', mode: 'daily', tag: 'إجمالي اليوم' },
+        { key: 'directTotal', label: '3) مسار الفسح المباشر', mode: 'daily', tag: 'إجمالي اليوم' },
+        { key: 'manualTotal', label: '4) مسار المعاينة اليدوية', mode: 'daily', tag: 'معاينة يدوية' },
+        { key: 'cleared', label: '5) إجمالي المفسوح لليوم كامل', mode: 'daily', tag: 'إجمالي اليوم' },
+        { key: 'salSouth', label: 'سال الجنوبي', mode: 'shifts', tag: '3 ورديات' },
+        { key: 'sats', label: 'ساتس', mode: 'shifts', tag: '3 ورديات' },
+        { key: 'naqel', label: 'ناقل', mode: 'shifts', tag: '3 ورديات' },
+        { key: 'mobileXray', label: 'أشعة موبايل', mode: 'shifts', tag: '3 ورديات' },
+        { key: 'gate12Xray', label: 'أشعة بوابة 12', mode: 'shifts', tag: '3 ورديات' },
+        { key: 'manualInspection', label: 'معاينة يدوية', mode: 'shifts', tag: '3 ورديات' }
+      ];
+
+      function sumShifts(s) {
+        const obj = s || {};
+        return (Number(obj.morning) || 0) + (Number(obj.afternoon) || 0) + (Number(obj.night) || 0);
+      }
+
+      function normalizeShifts(s, fallbackTotal = 0) {
+        if (s && typeof s === 'object') {
+          return {
+            morning: Math.max(0, Math.round(Number(s.morning) || 0)),
+            afternoon: Math.max(0, Math.round(Number(s.afternoon) || 0)),
+            night: Math.max(0, Math.round(Number(s.night) || 0))
+          };
+        }
+        const t = Math.max(0, Math.round(Number(fallbackTotal) || 0));
+        return { morning: t, afternoon: 0, night: 0 };
+      }
+
+      function toNonNegInt(v, fallback = 0) {
+        if (v === '' || v === null || v === undefined) return fallback;
+        const n = Number(v);
+        return Number.isNaN(n) ? fallback : Math.max(0, Math.round(n));
+      }
+
+      // السجل الافتراضي ليوم الأساس (2026-11-24)
+      function getBaselineRecord() {
+        return {
+          date: BASELINE_DATE,
+          governanceBox: 4238,
+          submitted: 728,
+          manual: { morning: 146, afternoon: 149, night: 139 },
+          manualTotal: 434,
+          directTotal: 186,
+          cleared: 568,
+          sites: {
+            salSouth: { morning: 39, afternoon: 42, night: 30 },
+            sats: { morning: 4, afternoon: 14, night: 6 },
+            naqel: { morning: 7, afternoon: 16, night: 0 },
+            mobileXray: { morning: 4, afternoon: 13, night: 15 },
+            gate12Xray: { morning: 0, afternoon: 0, night: 0 },
+            manualInspection: { morning: 146, afternoon: 149, night: 139 }
+          },
+          source: 'يوم الأساس (24 نوفمبر 2026)',
+          updatedAt: '24/11/2026'
+        };
+      }
+
+      // السجل الافتراضي ليوم 25 نوفمبر (2026-11-25)
+      function getNov25Record() {
+        return {
+          date: REPORT_25_DATE,
+          governanceBox: 4256,
+          submitted: 617,
+          manual: { morning: 124, afternoon: 97, night: 100 },
+          manualTotal: 321,
+          directTotal: 479,
+          cleared: 590,
+          sites: {
+            salSouth: { morning: 36, afternoon: 41, night: 37 },
+            sats: { morning: 5, afternoon: 9, night: 3 },
+            naqel: { morning: 2, afternoon: 33, night: 12 },
+            mobileXray: { morning: 4, afternoon: 26, night: 26 },
+            gate12Xray: { morning: 0, afternoon: 0, night: 0 },
+            manualInspection: { morning: 124, afternoon: 97, night: 100 }
+          },
+          source: 'تقرير يوم 25 نوفمبر 2026',
+          updatedAt: '25/11/2026'
+        };
+      }
+
+      function getSeedRecords() {
+        return [getBaselineRecord(), getNov25Record()].sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function normalizeRecord(rec) {
+        if (!rec || typeof rec !== 'object' || !rec.date) return null;
+        const d = String(rec.date).trim();
+        if (!d) return null;
+
+        const manualObj = normalizeShifts(rec.manual, rec.manualTotal);
+        const manualTotalVal = rec.manualTotal !== undefined
+          ? toNonNegInt(rec.manualTotal, sumShifts(manualObj))
+          : sumShifts(manualObj);
+
+        const directTotalVal = rec.directTotal !== undefined
+          ? toNonNegInt(rec.directTotal, 0)
+          : typeof rec.direct === 'object'
+            ? sumShifts(rec.direct)
+            : toNonNegInt(rec.direct, 0);
+
+        const sitesInput = rec.sites || rec.locations || {};
+        const normSites = {};
+        SITES.forEach((site) => {
+          normSites[site.id] = normalizeShifts(sitesInput[site.id], 0);
+        });
+
+        return {
+          date: d,
+          governanceBox: toNonNegInt(rec.governanceBox, 0),
+          submitted: toNonNegInt(rec.submitted, 0),
+          manual: manualObj,
+          manualTotal: manualTotalVal,
+          directTotal: directTotalVal,
+          cleared: toNonNegInt(rec.cleared, 0),
+          sites: normSites,
+          source: rec.source ? String(rec.source) : `تقرير يوم ${d}`,
+          updatedAt: rec.updatedAt ? String(rec.updatedAt) : '--'
+        };
+      }
+
+      function saveRecords(list) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.warn('تعذر حفظ البيانات:', err);
+        }
+      }
+
+      function loadRecords() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw !== null) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              const cleaned = parsed.map(normalizeRecord).filter(Boolean);
+              if (cleaned.length > 0) {
+                return cleaned.sort((a, b) => a.date.localeCompare(b.date));
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('تعذر قراءة البيانات:', err);
+        }
+        const initial = getSeedRecords();
+        saveRecords(initial);
+        return initial;
+      }
+
+      let records = loadRecords();
+      let selectedDate = REPORT_25_DATE;
+      let activeShift = 'الكل';
+      let siteSearchQuery = '';
+      let shareMode = false;
+
+      function showToast(msg) {
+        const banner = document.getElementById('toastBanner');
+        const txt = document.getElementById('toastText');
+        if (!banner || !txt) return;
+        txt.textContent = msg;
+        banner.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 3000);
+      }
+
+      function getSortedDatesAsc() {
+        return records.map((r) => r.date).sort();
+      }
+
+      function getSortedDatesDesc() {
+        return [...getSortedDatesAsc()].reverse();
+      }
+
+      function getRecordByDate(d) {
+        return records.find((r) => r.date === d) || getBaselineRecord();
+      }
+
+      function getPreviousRecord(d) {
+        const asc = getSortedDatesAsc();
+        const idx = asc.indexOf(d);
+        if (idx <= 0) return null;
+        return getRecordByDate(asc[idx - 1]);
+      }
+
+      function getDefaultNewDate() {
+        const asc = getSortedDatesAsc();
+        if (asc.length === 0) return DEFAULT_NEXT_DATE;
+        const latest = asc[asc.length - 1];
+        const parts = latest.split('-').map(Number);
+        if (parts.length === 3 && !parts.some(Number.isNaN)) {
+          const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + 1));
+          return dt.toISOString().slice(0, 10);
+        }
+        return DEFAULT_NEXT_DATE;
+      }
+
+      function getShiftValue(shiftsObj) {
+        const s = shiftsObj || { morning: 0, afternoon: 0, night: 0 };
+        if (activeShift === 'صباح') return Number(s.morning) || 0;
+        if (activeShift === 'عصر') return Number(s.afternoon) || 0;
+        if (activeShift === 'ليل') return Number(s.night) || 0;
+        return sumShifts(s);
+      }
+
+      function makeChangeBadge(currVal, prevVal, isBaselineOnly = false) {
+        if (prevVal === null || prevVal === undefined) {
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF7E0] text-[#B06000]">${
+            isBaselineOnly ? 'يوم الأساس' : 'لا يوجد سابق'
+          }</span>`;
+        }
+        const diff = currVal - prevVal;
+        if (diff > 0) {
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E6F4EA] text-[#137333] tabular-nums">▲ +${diff.toLocaleString('en-US')}</span>`;
+        }
+        if (diff < 0) {
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FCE8E6] text-[#C5221F] tabular-nums">▼ -${Math.abs(diff).toLocaleString('en-US')}</span>`;
+        }
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 tabular-nums">▬ 0</span>`;
+      }
+
+      function formatPct(subVal, clrVal) {
+        if (!subVal || subVal <= 0) return '0%';
+        const exactPct = (clrVal / subVal) * 100;
+        return Number.isInteger(Number(exactPct.toFixed(1))) ? `${Math.round(exactPct)}%` : `${exactPct.toFixed(1)}%`;
+      }
+
+      function syncControls() {
+        const asc = getSortedDatesAsc();
+        const desc = getSortedDatesDesc();
+        if (!asc.includes(selectedDate) && asc.length > 0) {
+          selectedDate = asc[asc.length - 1];
+        }
+
+        const select = document.getElementById('dateSelect');
+        if (select) {
+          select.innerHTML = '';
+          desc.forEach((d) => {
+            const opt = document.createElement('option');
+            opt.value = d;
+            opt.textContent = d === BASELINE_DATE ? `${d} (يوم الأساس)` : d;
+            select.appendChild(opt);
+          });
+          select.value = selectedDate;
+        }
+
+        const prev = getPreviousRecord(selectedDate);
+        const isBaselineOnly = !prev && records.length === 1 && selectedDate === BASELINE_DATE;
+
+        document.getElementById('headerDateLabel').textContent = selectedDate;
+        document.getElementById('headerComparisonStatus').textContent = prev
+          ? `مقارنة تلقائية باليوم السابق (${prev.date})`
+          : 'يوم الأساس (لا يوجد يوم سابق للمقارنة)';
+
+        const badge = document.getElementById('baselineBadge');
+        if (badge) {
+          badge.textContent = prev
+            ? `مقارنة باليوم السابق: ${prev.date}`
+            : 'يوم الأساس (لا يوجد يوم سابق للمقارنة)';
+          badge.className = prev
+            ? 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#E6F4EA] text-[#137333] border border-green-200'
+            : 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#FEF7E0] text-[#B06000] border border-amber-200';
+        }
+
+        const delBtn = document.getElementById('deleteSelectedDayBtn');
+        if (delBtn) {
+          delBtn.disabled = selectedDate === BASELINE_DATE;
+        }
+
+        document.getElementById('savedDaysSummary').textContent =
+          `الأيام المحفوظة: ${asc.length} ${asc.length === 1 ? 'يوم' : 'أيام'} (${asc.join(' ، ')})`;
+
+        document.querySelectorAll('.shift-filter-btn').forEach((btn) => {
+          const active = btn.dataset.shift === activeShift;
+          btn.className = active
+            ? 'shift-filter-btn px-2.5 py-1 rounded text-xs font-extrabold bg-white text-[#0F2544] shadow-sm transition cursor-pointer'
+            : 'shift-filter-btn px-2.5 py-1 rounded text-xs font-bold text-sky-100 hover:text-white transition cursor-pointer';
+        });
+
+        return { prev, isBaselineOnly };
+      }
+
+      // صياغة الملخص التنفيذي لكل يوم مع التبديل التلقائي بين لإرتفاع ولانخفاض
+      function renderExecutiveSummary(curr, prev) {
+        const tagEl = document.getElementById('execSummaryDateTag');
+        const textEl = document.getElementById('executiveSummaryText');
+        if (!tagEl || !textEl) return;
+
+        tagEl.textContent = curr.date;
+
+        const govCurr = Number(curr.governanceBox) || 0;
+        const subCurr = Number(curr.submitted) || 0;
+        const clrCurr = Number(curr.cleared) || 0;
+        const pctLabel = formatPct(subCurr, clrCurr);
+        const govColorClass = govCurr > 500 ? 'text-[#C5221F] font-extrabold' : 'text-[#0F2544] font-extrabold';
+
+        const subFmt = subCurr.toLocaleString('en-US');
+        const clrFmt = clrCurr.toLocaleString('en-US');
+        const govFmt = govCurr.toLocaleString('en-US');
+
+        if (!prev) {
+          textEl.innerHTML = `تم تقديم عدد <span class="text-[#0F2544] font-extrabold">${subFmt}</span> بيان جمركي جديد خلال اليوم، وتم فسح عدد <span class="text-[#137333] font-extrabold">${clrFmt}</span> بيان لليوم كامل بما يمثل نسبة <span class="text-[#234E8E] font-extrabold">${pctLabel}</span> من عدد البيانات الجمركية المقدمة خلال اليوم، وبلغ مؤشر صندوق الحوكمة <span class="${govColorClass}">${govFmt}</span>.`;
+          return;
+        }
+
+        const govPrev = Number(prev.governanceBox) || 0;
+        const diff = govCurr - govPrev;
+        const absDiffFmt = Math.abs(diff).toLocaleString('en-US');
+        const directionWord = diff < 0 ? 'لانخفاض' : 'لإرتفاع';
+
+        textEl.innerHTML = `تم تقديم عدد <span class="text-[#0F2544] font-extrabold">${subFmt}</span> بيان جمركي جديد خلال اليوم، وتم فسح عدد <span class="text-[#137333] font-extrabold">${clrFmt}</span> بيان لليوم كامل بما يمثل نسبة <span class="text-[#234E8E] font-extrabold">${pctLabel}</span> من عدد البيانات الجمركية المقدمة خلال اليوم، مما أدى ${directionWord} مؤشر صندوق الحوكمة بمقدار (<span class="font-extrabold">${absDiffFmt}</span>) إلى <span class="${govColorClass}">${govFmt}</span>.`;
+      }
+
+      // نص المقارنة أسفل مؤشر صندوق الحوكمة دون كلمة رصيد أو نطاق مستهدف أو شارات صفراء
+      function renderGovernanceSubtext(govCurr, govPrev) {
+        if (govPrev === null || govPrev === undefined) {
+          return 'مقارنة باليوم السابق: لا يوجد يوم سابق';
+        }
+        const diff = govCurr - govPrev;
+        const prevFmt = govPrev.toLocaleString('en-US');
+        const absDiffFmt = Math.abs(diff).toLocaleString('en-US');
+        if (diff > 0) {
+          return `ارتفاع بمقدار ${absDiffFmt} مقارنة باليوم السابق عند ${prevFmt}`;
+        }
+        if (diff < 0) {
+          return `نقص بمقدار ${absDiffFmt} مقارنة باليوم السابق عند ${prevFmt}`;
+        }
+        return `دون تغير مقارنة باليوم السابق عند ${prevFmt}`;
+      }
+
+      function renderDashboard() {
+        const { prev, isBaselineOnly } = syncControls();
+        const curr = getRecordByDate(selectedDate);
+
+        renderExecutiveSummary(curr, prev);
+
+        document.getElementById('metaSourceText').textContent = curr.source;
+        document.getElementById('metaUpdatedText').textContent = curr.updatedAt;
+
+        const govCurr = Number(curr.governanceBox) || 0;
+        const govPrev = prev ? Number(prev.governanceBox) || 0 : null;
+        const govEl = document.getElementById('kpiGovernance');
+        govEl.textContent = govCurr.toLocaleString('en-US');
+        govEl.className = govCurr > 500
+          ? 'text-3xl font-extrabold text-[#C5221F] tabular-nums'
+          : 'text-3xl font-extrabold text-[#0F2544] tabular-nums';
+        document.getElementById('cmpGovernance').innerHTML = makeChangeBadge(govCurr, govPrev, isBaselineOnly);
+        document.getElementById('subGovernance').textContent = renderGovernanceSubtext(govCurr, govPrev);
+
+        const subCurr = Number(curr.submitted) || 0;
+        const subPrev = prev ? Number(prev.submitted) || 0 : null;
+        document.getElementById('kpiSubmitted').textContent = subCurr.toLocaleString('en-US');
+        document.getElementById('cmpSubmitted').innerHTML = makeChangeBadge(subCurr, subPrev, isBaselineOnly);
+
+        const dirCurr = Number(curr.directTotal) || 0;
+        const dirPrev = prev ? Number(prev.directTotal) || 0 : null;
+        document.getElementById('kpiDirect').textContent = dirCurr.toLocaleString('en-US');
+        document.getElementById('cmpDirect').innerHTML = makeChangeBadge(dirCurr, dirPrev, isBaselineOnly);
+
+        const manCurr = Number(curr.manualTotal) || 0;
+        const manPrev = prev ? Number(prev.manualTotal) || 0 : null;
+        document.getElementById('kpiManual').textContent = manCurr.toLocaleString('en-US');
+        document.getElementById('cmpManual').innerHTML = makeChangeBadge(manCurr, manPrev, isBaselineOnly);
+        const mSh = curr.manual || { morning: 0, afternoon: 0, night: 0 };
+        document.getElementById('subManual').textContent = sumShifts(mSh) > 0
+          ? `الورديات — صباح: ${mSh.morning} | عصر: ${mSh.afternoon} | ليل: ${mSh.night}`
+          : 'البيانات الجمركية المقدمة مسار المعاينة اليدوية';
+
+        const clrCurr = Number(curr.cleared) || 0;
+        const clrPrev = prev ? Number(prev.cleared) || 0 : null;
+        document.getElementById('kpiCleared').textContent = clrCurr.toLocaleString('en-US');
+        document.getElementById('cmpCleared').innerHTML = makeChangeBadge(clrCurr, clrPrev, isBaselineOnly);
+
+        const pctLabel = formatPct(subCurr, clrCurr);
+        const exactPct = subCurr > 0 ? ((clrCurr / subCurr) * 100) : 0;
+        const pending = Math.max(subCurr - clrCurr, 0);
+        document.getElementById('kpiClearancePct').textContent = pctLabel;
+        document.getElementById('kpiClearanceBadge').textContent = pctLabel;
+        document.getElementById('kpiPendingCount').textContent = `غير مفسوح: ${pending.toLocaleString('en-US')}`;
+        document.getElementById('kpiClearanceBar').style.width = `${Math.min(exactPct, 100)}%`;
+
+        renderSitesTable(curr, prev, isBaselineOnly);
+        renderGovernanceLog();
+      }
+
+      function renderSitesTable(curr, prev, isBaselineOnly) {
+        const tbody = document.getElementById('sitesTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        const q = siteSearchQuery.trim().toLowerCase();
+        const filteredSites = q
+          ? SITES.filter((s) => s.name.toLowerCase().includes(q))
+          : SITES;
+
+        if (filteredSites.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-5 text-center text-xs font-bold text-slate-500">لا توجد مواقع مطابقة لعبارة البحث</td></tr>`;
+          return;
+        }
+
+        filteredSites.forEach((site) => {
+          const sh = curr.sites?.[site.id] || { morning: 0, afternoon: 0, night: 0 };
+          const dayTotal = sumShifts(sh);
+          const filteredCurr = getShiftValue(sh);
+          const filteredPrev = prev ? getShiftValue(prev.sites?.[site.id]) : null;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#F8FAFC] transition';
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-extrabold text-[#0F2544]">${site.name}</td>
+            <td class="py-3 px-3 text-center font-bold text-slate-700 tabular-nums">${(Number(sh.morning) || 0).toLocaleString('en-US')}</td>
+            <td class="py-3 px-3 text-center font-bold text-slate-700 tabular-nums">${(Number(sh.afternoon) || 0).toLocaleString('en-US')}</td>
+            <td class="py-3 px-3 text-center font-bold text-slate-700 tabular-nums">${(Number(sh.night) || 0).toLocaleString('en-US')}</td>
+            <td class="py-3 px-4 text-center font-extrabold text-[#0F2544] bg-[#F4F7FB] tabular-nums">${dayTotal.toLocaleString('en-US')}</td>
+            <td class="py-3 px-3 text-center font-semibold text-slate-500 tabular-nums">${filteredPrev !== null ? filteredPrev.toLocaleString('en-US') : '--'}</td>
+            <td class="py-3 px-4 text-center">${makeChangeBadge(filteredCurr, filteredPrev, isBaselineOnly)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderGovernanceLog() {
+        const tbody = document.getElementById('governanceLogBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        const descDates = getSortedDatesDesc();
+        descDates.forEach((d) => {
+          const rec = getRecordByDate(d);
+          const prev = getPreviousRecord(d);
+          const isSelected = d === selectedDate;
+          const tr = document.createElement('tr');
+          tr.className = isSelected ? 'bg-sky-50/70 font-bold' : 'hover:bg-[#F8FAFC]';
+
+          const govVal = Number(rec.governanceBox) || 0;
+          const govValClass = govVal > 500
+            ? 'py-2.5 px-3 text-center font-extrabold text-[#C5221F] tabular-nums'
+            : 'py-2.5 px-3 text-center font-extrabold text-[#0F2544] tabular-nums';
+
+          const diffHtml = prev
+            ? makeChangeBadge(govVal, Number(prev.governanceBox) || 0, false)
+            : `<span class="text-xs font-bold text-[#B06000]">أساس</span>`;
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-3.5 font-extrabold text-[#0F2544] whitespace-nowrap">${d}</td>
+            <td class="${govValClass}">${govVal.toLocaleString('en-US')}</td>
+            <td class="py-2.5 px-3 text-center text-slate-700 tabular-nums">${(Number(rec.submitted) || 0).toLocaleString('en-US')}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-[#137333] tabular-nums">${(Number(rec.cleared) || 0).toLocaleString('en-US')}</td>
+            <td class="py-2.5 px-3.5 text-center">${diffHtml}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function updateGovDiffPreview() {
+        const dateVal = document.getElementById('formDateInput')?.value || DEFAULT_NEXT_DATE;
+        const govInput = document.querySelector('.daily-input[data-key="governanceBox"]');
+        const out = document.getElementById('govDiffPreview');
+        if (!govInput || !out) return;
+
+        const prevDates = getSortedDatesAsc().filter((d) => d !== dateVal && d < dateVal);
+        const prevDate = prevDates.length > 0 ? prevDates[prevDates.length - 1] : null;
+        if (!prevDate) {
+          out.textContent = 'لا يوجد يوم سابق قبل هذا التاريخ';
+          return;
+        }
+        const prevGov = Number(getRecordByDate(prevDate).governanceBox) || 0;
+        if (govInput.value === '') {
+          out.textContent = `مقارنة باليوم السابق (${prevDate}): ${prevGov.toLocaleString('en-US')}`;
+          return;
+        }
+        const currGov = Number(govInput.value) || 0;
+        const diff = currGov - prevGov;
+        if (diff > 0) {
+          out.textContent = `ارتفاع بمقدار (${diff.toLocaleString('en-US')}) مقارنة باليوم السابق (${prevDate}) عند ${prevGov.toLocaleString('en-US')}`;
+        } else if (diff < 0) {
+          out.textContent = `نقص بمقدار (${Math.abs(diff).toLocaleString('en-US')}) مقارنة باليوم السابق (${prevDate}) عند ${prevGov.toLocaleString('en-US')}`;
+        } else {
+          out.textContent = `دون تغير مقارنة باليوم السابق (${prevDate}) عند ${prevGov.toLocaleString('en-US')}`;
+        }
+      }
+
+      function updateShiftRowTotal(key) {
+        const m = Number(document.querySelector(`.shift-input[data-key="${key}"][data-shift="morning"]`)?.value) || 0;
+        const a = Number(document.querySelector(`.shift-input[data-key="${key}"][data-shift="afternoon"]`)?.value) || 0;
+        const n = Number(document.querySelector(`.shift-input[data-key="${key}"][data-shift="night"]`)?.value) || 0;
+        const cell = document.querySelector(`.row-total-cell[data-key="${key}"]`);
+        if (cell) {
+          cell.textContent = (m + a + n).toLocaleString('en-US');
+        }
+      }
+
+      function renderFormRows(formData) {
+        const tbody = document.getElementById('formRowsBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        FORM_STRUCTURE.forEach((row) => {
+          const tr = document.createElement('tr');
+          if (row.mode === 'governance' || row.mode === 'daily') {
+            const val = formData[row.key] !== undefined ? formData[row.key] : 0;
+            tr.className = 'bg-[#F8FAFC] hover:bg-slate-100/70';
+            tr.innerHTML = `
+              <td class="py-2.5 px-4 font-extrabold text-[#0F2544]">
+                <div class="flex items-center justify-between gap-2">
+                  <span>${row.label}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded font-bold bg-sky-100 text-[#234E8E]">${row.tag}</span>
+                </div>
+              </td>
+              <td colspan="3" class="py-2 px-3 text-center text-xs text-slate-500 font-semibold">
+                إجمالي اليوم مباشرة
+              </td>
+              <td class="py-2 px-3 text-center bg-[#F4F7FB]">
+                <input
+                  data-key="${row.key}"
+                  type="number"
+                  min="0"
+                  step="1"
+                  ${row.mode === 'governance' ? '' : 'required'}
+                  placeholder="0"
+                  value="${val}"
+                  class="daily-input w-full text-center rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-2 font-extrabold text-[#0F2544] tabular-nums focus:ring-2 focus:ring-[#234E8E] focus:outline-none"
+                />
+              </td>
+            `;
+          } else {
+            const sh = normalizeShifts(formData[row.key], 0);
+            const total = sumShifts(sh);
+            tr.className = 'bg-white hover:bg-[#F8FAFC]';
+            tr.innerHTML = `
+              <td class="py-2.5 px-4 font-extrabold text-slate-800">
+                <div class="flex items-center justify-between gap-2">
+                  <span>${row.label}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">${row.tag}</span>
+                </div>
+              </td>
+              <td class="py-2 px-2 text-center">
+                <input
+                  data-key="${row.key}"
+                  data-shift="morning"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value="${sh.morning}"
+                  class="shift-input w-full text-center rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 font-bold text-[#0F2544] tabular-nums focus:ring-2 focus:ring-[#234E8E] focus:outline-none"
+                />
+              </td>
+              <td class="py-2 px-2 text-center">
+                <input
+                  data-key="${row.key}"
+                  data-shift="afternoon"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value="${sh.afternoon}"
+                  class="shift-input w-full text-center rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 font-bold text-[#0F2544] tabular-nums focus:ring-2 focus:ring-[#234E8E] focus:outline-none"
+                />
+              </td>
+              <td class="py-2 px-2 text-center">
+                <input
+                  data-key="${row.key}"
+                  data-shift="night"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value="${sh.night}"
+                  class="shift-input w-full text-center rounded-lg border border-[#CBD5E1] bg-white px-2 py-1.5 font-bold text-[#0F2544] tabular-nums focus:ring-2 focus:ring-[#234E8E] focus:outline-none"
+                />
+              </td>
+              <td class="py-2.5 px-3 text-center font-extrabold text-[#0F2544] bg-[#F4F7FB] row-total-cell tabular-nums" data-key="${row.key}">
+                ${total.toLocaleString('en-US')}
+              </td>
+            `;
+          }
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.shift-input').forEach((inp) => {
+          inp.addEventListener('input', () => updateShiftRowTotal(inp.dataset.key));
+        });
+
+        tbody.querySelectorAll('.daily-input[data-key="governanceBox"]').forEach((inp) => {
+          inp.addEventListener('input', updateGovDiffPreview);
+        });
+
+        updateGovDiffPreview();
+      }
+
+      function recordToFormData(rec) {
+        return {
+          governanceBox: Number(rec.governanceBox) || 0,
+          submitted: Number(rec.submitted) || 0,
+          directTotal: Number(rec.directTotal) || 0,
+          manualTotal: Number(rec.manualTotal) || 0,
+          cleared: Number(rec.cleared) || 0,
+          salSouth: normalizeShifts(rec.sites?.salSouth),
+          sats: normalizeShifts(rec.sites?.sats),
+          naqel: normalizeShifts(rec.sites?.naqel),
+          mobileXray: normalizeShifts(rec.sites?.mobileXray),
+          gate12Xray: normalizeShifts(rec.sites?.gate12Xray),
+          manualInspection: normalizeShifts(rec.sites?.manualInspection)
+        };
+      }
+
+      function getBlankFormData(emptyGov = true) {
+        const z = { morning: 0, afternoon: 0, night: 0 };
+        return {
+          governanceBox: emptyGov ? '' : 0,
+          submitted: 0,
+          directTotal: 0,
+          manualTotal: 0,
+          cleared: 0,
+          salSouth: { ...z },
+          sats: { ...z },
+          naqel: { ...z },
+          mobileXray: { ...z },
+          gate12Xray: { ...z },
+          manualInspection: { ...z }
+        };
+      }
+
+      function openDayModal() {
+        const modal = document.getElementById('dayModal');
+        const dateInp = document.getElementById('formDateInput');
+        if (!modal || !dateInp) return;
+
+        const targetDate = getDefaultNewDate();
+        dateInp.value = targetDate;
+
+        const existing = records.find((r) => r.date === targetDate);
+        document.getElementById('dayModalTitle').textContent = existing
+          ? `تحديث بيانات اليوم (${targetDate})`
+          : `إضافة بيانات اليوم (${targetDate})`;
+
+        if (existing) {
+          renderFormRows(recordToFormData(existing));
+        } else {
+          renderFormRows(getBlankFormData(true));
+        }
+
+        modal.classList.add('is-open');
+      }
+
+      function closeDayModal() {
+        document.getElementById('dayModal')?.classList.remove('is-open');
+      }
+
+      function readDailyVal(key) {
+        const el = document.querySelector(`.daily-input[data-key="${key}"]`);
+        return toNonNegInt(el ? el.value : 0, 0);
+      }
+
+      function readShiftVal(key) {
+        const m = toNonNegInt(document.querySelector(`.shift-input[data-key="${key}"][data-shift="morning"]`)?.value, 0);
+        const a = toNonNegInt(document.querySelector(`.shift-input[data-key="${key}"][data-shift="afternoon"]`)?.value, 0);
+        const n = toNonNegInt(document.querySelector(`.shift-input[data-key="${key}"][data-shift="night"]`)?.value, 0);
+        return { morning: m, afternoon: a, night: n };
+      }
+
+      function handleDayFormSubmit(e) {
+        e.preventDefault();
+        const dateVal = document.getElementById('formDateInput')?.value?.trim() || '';
+        if (!dateVal) {
+          showToast('يرجى اختيار تاريخ صحيح');
+          return;
+        }
+
+        const nowStr = new Date().toLocaleString('ar-SA', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        const manualInspShifts = readShiftVal('manualInspection');
+
+        const normalized = normalizeRecord({
+          date: dateVal,
+          governanceBox: readDailyVal('governanceBox'),
+          submitted: readDailyVal('submitted'),
+          directTotal: readDailyVal('directTotal'),
+          manualTotal: readDailyVal('manualTotal'),
+          manual: manualInspShifts,
+          cleared: readDailyVal('cleared'),
+          sites: {
+            salSouth: readShiftVal('salSouth'),
+            sats: readShiftVal('sats'),
+            naqel: readShiftVal('naqel'),
+            mobileXray: readShiftVal('mobileXray'),
+            gate12Xray: readShiftVal('gate12Xray'),
+            manualInspection: manualInspShifts
+          },
+          source: dateVal === BASELINE_DATE ? 'يوم الأساس (24 نوفمبر 2026)' : `تقرير يوم ${dateVal}`,
+          updatedAt: nowStr
+        });
+
+        if (!normalized) return;
+
+        const idx = records.findIndex((r) => r.date === dateVal);
+        if (idx >= 0) {
+          records[idx] = normalized;
+        } else {
+          records.push(normalized);
+        }
+
+        records.sort((a, b) => a.date.localeCompare(b.date));
+        saveRecords(records);
+        selectedDate = dateVal;
+        closeDayModal();
+        renderDashboard();
+        showToast(`تم حفظ بيانات يوم ${dateVal} وتحديث اللوحة`);
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const rawText = String(ev.target?.result || '').trim();
+            if (!rawText) return;
+
+            let importedList = [];
+            if (rawText.startsWith('[') || rawText.startsWith('{')) {
+              const parsed = JSON.parse(rawText);
+              const arr = Array.isArray(parsed) ? parsed : [parsed];
+              importedList = arr.map(normalizeRecord).filter(Boolean);
+            } else {
+              importedList = parseCsvRecords(rawText);
+            }
+
+            if (importedList.length === 0) {
+              showToast('لم يتم العثور على سجلات صالحة في الملف');
+              return;
+            }
+
+            const mapByDate = new Map(records.map((r) => [r.date, r]));
+            importedList.forEach((rec) => {
+              mapByDate.set(rec.date, rec);
+            });
+
+            records = Array.from(mapByDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+            saveRecords(records);
+            selectedDate = importedList[importedList.length - 1].date;
+            renderDashboard();
+            showToast(`تم استيراد ${importedList.length} سجل وحفظه بنجاح`);
+          } catch (err) {
+            showToast('تعذر قراءة الملف المستورد');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function parseCsvRecords(csvText) {
+        const clean = csvText.replace(/^\uFEFF/, '');
+        const lines = clean.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length < 2) return [];
+
+        const splitLine = (line) => {
+          const out = [];
+          let cur = '';
+          let inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              if (inQuotes && line[i + 1] === '"') {
+                cur += '"';
+                i++;
+              } else {
+                inQuotes = !inQuotes;
+              }
+            } else if (ch === ',' && !inQuotes) {
+              out.push(cur.trim());
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+          out.push(cur.trim());
+          return out;
+        };
+
+        const result = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = splitLine(lines[i]);
+          if (!cols[0]) continue;
+          const sitesObj = {};
+          let offset = 6;
+          SITES.forEach((s) => {
+            sitesObj[s.id] = {
+              morning: toNonNegInt(cols[offset], 0),
+              afternoon: toNonNegInt(cols[offset + 1], 0),
+              night: toNonNegInt(cols[offset + 2], 0)
+            };
+            offset += 4;
+          });
+          const rec = normalizeRecord({
+            date: cols[0],
+            governanceBox: toNonNegInt(cols[1], 0),
+            submitted: toNonNegInt(cols[2], 0),
+            manualTotal: toNonNegInt(cols[3], 0),
+            manual: sitesObj.manualInspection,
+            directTotal: toNonNegInt(cols[4], 0),
+            cleared: toNonNegInt(cols[5], 0),
+            sites: sitesObj,
+            source: `استيراد CSV (${cols[0]})`,
+            updatedAt: new Date().toLocaleString('ar-SA')
+          });
+          if (rec) result.push(rec);
+        }
+        return result;
+      }
+
+      function bindEvents() {
+        document.getElementById('openDayModalBtn')?.addEventListener('click', openDayModal);
+        document.getElementById('closeDayModalBtn')?.addEventListener('click', closeDayModal);
+        document.getElementById('cancelDayModalBtn')?.addEventListener('click', closeDayModal);
+        document.getElementById('dayForm')?.addEventListener('submit', handleDayFormSubmit);
+
+        document.getElementById('formDateInput')?.addEventListener('change', (e) => {
+          const d = e.target.value;
+          if (!d) return;
+          const existing = records.find((r) => r.date === d);
+          document.getElementById('dayModalTitle').textContent = existing
+            ? `تحديث بيانات اليوم (${d})`
+            : `إضافة بيانات اليوم (${d})`;
+          renderFormRows(existing ? recordToFormData(existing) : getBlankFormData(true));
+        });
+
+        document.getElementById('copyBaselineBtn')?.addEventListener('click', () => {
+          renderFormRows(recordToFormData(getBaselineRecord()));
+          showToast('تم نسخ أرقام 24 نوفمبر كقالب');
+        });
+
+        document.getElementById('clearFieldsBtn')?.addEventListener('click', () => {
+          renderFormRows(getBlankFormData(true));
+          showToast('تم تصفير الحقول');
+        });
+
+        document.getElementById('dateSelect')?.addEventListener('change', (e) => {
+          selectedDate = e.target.value;
+          renderDashboard();
+        });
+
+        document.getElementById('siteSearchInput')?.addEventListener('input', (e) => {
+          siteSearchQuery = e.target.value || '';
+          renderDashboard();
+        });
+
+        document.querySelectorAll('.shift-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeShift = btn.dataset.shift || 'الكل';
+            renderDashboard();
+          });
+        });
+
+        document.getElementById('deleteSelectedDayBtn')?.addEventListener('click', () => {
+          if (selectedDate === BASELINE_DATE) {
+            showToast('لا يمكن حذف يوم الأساس 2026-11-24');
+            return;
+          }
+          const msg = document.getElementById('deleteModalMessage');
+          if (msg) {
+            msg.textContent = `هل تريد حذف بيانات يوم ${selectedDate} نهائياً؟`;
+          }
+          document.getElementById('deleteModal')?.classList.add('is-open');
+        });
+
+        document.getElementById('closeDeleteModalBtn')?.addEventListener('click', () => {
+          document.getElementById('deleteModal')?.classList.remove('is-open');
+        });
+        document.getElementById('cancelDeleteModalBtn')?.addEventListener('click', () => {
+          document.getElementById('deleteModal')?.classList.remove('is-open');
+        });
+        document.getElementById('confirmDeleteModalBtn')?.addEventListener('click', () => {
+          if (selectedDate === BASELINE_DATE) return;
+          const removed = selectedDate;
+          records = records.filter((r) => r.date !== removed);
+          if (records.length === 0) {
+            records = [getBaselineRecord()];
+          }
+          saveRecords(records);
+          selectedDate = records[records.length - 1].date;
+          document.getElementById('deleteModal')?.classList.remove('is-open');
+          renderDashboard();
+          showToast(`تم حذف بيانات يوم ${removed}`);
+        });
+
+        document.getElementById('toggleShareModeBtn')?.addEventListener('click', () => {
+          shareMode = !shareMode;
+          document.body.classList.toggle('share-mode', shareMode);
+          document.getElementById('shareModeText').textContent = shareMode
+            ? 'إنهاء وضع المشاركة'
+            : 'وضع العرض للمشاركة';
+          showToast(shareMode ? 'تم تفعيل وضع العرض للمشاركة' : 'تم إظهار أدوات التعديل');
+        });
+
+        document.getElementById('importBtn')?.addEventListener('click', () => {
+          document.getElementById('importFileInput')?.click();
+        });
+        document.getElementById('importFileInput')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (f) handleImportFile(f);
+          e.target.value = '';
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+          backdrop.addEventListener('click', (ev) => {
+            if (ev.target === backdrop) {
+              backdrop.classList.remove('is-open');
+            }
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        renderDashboard();
+      });
+    })();
+  </script>
+</body>
+</html>
